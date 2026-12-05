@@ -74,6 +74,7 @@ canvas, svg, img { -webkit-user-drag: none; user-drag: none; }
 .brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-right: auto; }
 h1 { font-size: clamp(20px, 3.6vw, 26px); font-weight: 700; letter-spacing: .02em; margin: 0; white-space: nowrap; }
 .tag { color: var(--muted); font-size: 13px; }
+.logo { width: 1.05em; height: 1.05em; vertical-align: -0.16em; margin-right: .3em; border-radius: 22%; box-shadow: 0 0 0 1px var(--line); }
 .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--muted); }
 .steps li { display: flex; align-items: center; gap: 4px; }
 .steps li + li::before { content: "→"; color: var(--line); margin-right: 2px; }
@@ -85,7 +86,7 @@ h1 { font-size: clamp(20px, 3.6vw, 26px); font-weight: 700; letter-spacing: .02e
 .autosave.flash .dot { animation: saved .8s ease-out; }
 @keyframes saved { from { transform: scale(1.8); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .autosave.flash .dot { animation: none; } }
-@media (max-width: 389px) { .autosave span:not(.dot) { display: none; } }
+@media (max-width: 389px) { .autosave span:not(.dot) { display: none; } h1 { font-size: 17px !important; } .top { gap: 4px 6px !important; } }
 /* ===== 共通部品 ===== */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -360,7 +361,7 @@ dialog.dlg::backdrop { background: var(--shade); }
 <body data-level="easy">
 <header class="top">
   <div class="brand">
-    <h1>ハーフトーン工房</h1>
+    <h1><svg class="logo" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="112" fill="#FFFDF9"/><circle cx="133.3" cy="133.3" r="19.6" fill="#00A3E0"/><circle cx="256.0" cy="133.3" r="29.7" fill="#00A3E0"/><circle cx="378.7" cy="133.3" r="39.9" fill="#E4007F"/><circle cx="133.3" cy="256.0" r="29.7" fill="#00A3E0"/><circle cx="256.0" cy="256.0" r="39.9" fill="#E4007F"/><circle cx="378.7" cy="256.0" r="50.0" fill="#FFE600"/><circle cx="133.3" cy="378.7" r="39.9" fill="#E4007F"/><circle cx="256.0" cy="378.7" r="50.0" fill="#FFE600"/><circle cx="378.7" cy="378.7" r="60.1" fill="#1B1A1A"/></svg>ハーフトーン工房</h1>
     <span class="tag">画像を網点（ドット）に変える、印刷風の加工ツール</span>
   </div>
   <p class="autosave" id="autosave" title="設定はこの端末に自動で保存されます"><span class="dot" aria-hidden="true"></span><span>自動保存</span><time id="autosaveTime">----/--/-- --:--:--</time></p>
