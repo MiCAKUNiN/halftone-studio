@@ -25,7 +25,7 @@
 <meta property="og:image" content="https://micakunin.github.io/halftone-studio/ogp.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ハーフトーン工房：網点加工した夕焼けの画像とツール名">
+<meta property="og:image:alt" content="ハーフトーン工房：網点加工した海とヨットの画像とツール名">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ハーフトーン工房">
 <meta name="twitter:description" content="画像を網点（ドット）に変える、印刷風の加工ツール。ブラウザだけで完結します。">
@@ -376,8 +376,7 @@ dialog.dlg::backdrop { background: var(--shade); }
     </div>
     <div class="tools">
       <div class="seg sm" role="radiogroup" aria-label="プレビューの画像">
-        <label><input type="radio" name="srcKind" value="sunset"><span>夕焼け</span></label>
-        <label><input type="radio" name="srcKind" value="lineart"><span>線画イラスト</span></label>
+        <label><input type="radio" name="srcKind" value="sample"><span>サンプル（海とヨット）</span></label>
         <label id="srcUserOpt" hidden><input type="radio" name="srcKind" value="user"><span>自分の画像</span></label>
       </div>
       <button class="btn" type="button" id="cmpBtn" title="押している間、加工前の画像を表示">押して比べる</button>
@@ -806,75 +805,68 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   var S = clone(DEFAULTS);
   S.paperC = PRESETS.basic.paper; S.inks = PRESETS.basic.inks.slice(); S.blend = "multiply"; S.neg = false;
-  S.srcKind = "sunset";
+  S.srcKind = "sample";
   var SAVE_KEYS = Object.keys(DEFAULTS).concat(["paperC", "inks", "blend", "neg"]);
   var BASE = clone(DEFAULTS); BASE.paperC = S.paperC; BASE.inks = S.inks.slice(); BASE.blend = "multiply"; BASE.neg = false;
 
   /* ================= 画像ソース ================= */
   function mkCanvas(w, h) { var c = document.createElement("canvas"); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; }
   function poly(x, pts) { x.beginPath(); x.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) x.lineTo(pts[i], pts[i + 1]); x.closePath(); }
-  function makeSunset() {
-    var c = mkCanvas(640, 640), x = c.getContext("2d"), g;
-    g = x.createLinearGradient(0, 0, 0, 640);
-    g.addColorStop(0, "#2A1A78"); g.addColorStop(.5, "#FF4F7B"); g.addColorStop(.78, "#FFC15E"); g.addColorStop(1, "#FFE9A8");
-    x.fillStyle = g; x.fillRect(0, 0, 640, 640);
-    var sg = x.createRadialGradient(440, 350, 0, 440, 350, 125);
-    sg.addColorStop(0, "#FFFBE0"); sg.addColorStop(1, "#FFD36B");
-    x.fillStyle = sg; x.beginPath(); x.arc(440, 350, 118, 0, TAU); x.fill();
-    x.fillStyle = "#5B2C8F"; poly(x, [0, 470, 120, 380, 230, 450, 360, 345, 520, 460, 640, 400, 640, 640, 0, 640]); x.fill();
-    x.fillStyle = "#1D1450"; poly(x, [0, 545, 160, 485, 320, 548, 480, 505, 640, 565, 640, 640, 0, 640]); x.fill();
-    x.fillStyle = "#14B8C4"; x.fillRect(0, 590, 640, 50);
-    x.fillStyle = "#0B7F92";
-    for (var k = 0; k < 5; k++) x.fillRect(60 + k * 110, 600 + (k % 2) * 16, 70, 6);
-    return c;
-  }
-  /* 線画サンプル：黒い主線＋ベタ塗り。暖色・緑・寒色をすべて含む */
-  function makeLineArt() {
+  /* サンプル画像：海とヨット（昼間・太陽）。黒い主線＋ベタ塗りで、ハーフトーンと「線と色を分ける」の両方に使う */
+  function makeSeaYacht() {
     var c = mkCanvas(800, 800), x = c.getContext("2d"), K = "#1B1A1A", i, a;
     x.lineJoin = "round"; x.lineCap = "round";
     function fs(fill, w) { x.fillStyle = fill; x.fill(); x.strokeStyle = K; x.lineWidth = w; x.stroke(); }
-    x.fillStyle = "#FBF6EC"; x.fillRect(0, 0, 800, 800);
-    /* 窓と空 */
-    x.beginPath(); x.rect(70, 60, 300, 260); fs("#BFE3F2", 7);
-    x.beginPath(); x.moveTo(220, 60); x.lineTo(220, 320); x.moveTo(70, 190); x.lineTo(370, 190); x.strokeStyle = K; x.lineWidth = 6; x.stroke();
-    x.beginPath(); x.arc(300, 120, 34, 0, TAU); fs("#FFC93C", 5);
-    x.beginPath(); x.ellipse(130, 250, 42, 18, 0, 0, TAU); fs("#FFFFFF", 4);
+    function line(w, col) { x.strokeStyle = col || K; x.lineWidth = w; x.stroke(); }
+    /* 空（ベタ塗り。グラデーションにすると「線と色を分ける」で色の境目が乱れる） */
+    x.fillStyle = "#C6E8F7"; x.fillRect(0, 0, 800, 470);
     /* 太陽（右上） */
-    x.beginPath(); x.arc(640, 140, 62, 0, TAU); fs("#FFAA4A", 7);
-    x.strokeStyle = K; x.lineWidth = 3;
-    for (i = 0; i < 12; i++) { a = i / 12 * TAU; x.beginPath(); x.moveTo(640 + Math.cos(a) * 80, 140 + Math.sin(a) * 80); x.lineTo(640 + Math.cos(a) * 104, 140 + Math.sin(a) * 104); x.stroke(); }
-    /* テーブル */
-    x.beginPath(); x.rect(-10, 600, 820, 220); fs("#E7B36A", 7);
-    x.strokeStyle = K; x.lineWidth = 2.5;
-    for (i = 0; i < 6; i++) { x.beginPath(); x.moveTo(-10, 640 + i * 30); x.bezierCurveTo(200, 630 + i * 30, 500, 650 + i * 30, 810, 636 + i * 30); x.stroke(); }
-    /* 茎と葉（緑） */
-    x.beginPath(); x.moveTo(250, 500); x.bezierCurveTo(240, 420, 270, 360, 255, 300); x.strokeStyle = K; x.lineWidth = 16; x.stroke();
-    x.strokeStyle = "#7CCB7E"; x.lineWidth = 8; x.stroke();
-    x.beginPath(); x.moveTo(250, 440); x.bezierCurveTo(170, 400, 150, 360, 150, 360); x.bezierCurveTo(210, 360, 250, 400, 250, 440); fs("#8FD08F", 6);
-    x.beginPath(); x.moveTo(256, 400); x.bezierCurveTo(330, 350, 360, 330, 362, 330); x.bezierCurveTo(330, 390, 290, 410, 256, 400); fs("#6EC27A", 6);
-    x.strokeStyle = K; x.lineWidth = 2;
-    x.beginPath(); x.moveTo(245, 432); x.lineTo(170, 368); x.moveTo(262, 400); x.lineTo(350, 340); x.stroke();
-    /* 花（赤・オレンジ） */
-    for (i = 0; i < 7; i++) { a = i / 7 * TAU - Math.PI / 2; x.beginPath(); x.ellipse(255 + Math.cos(a) * 52, 250 + Math.sin(a) * 52, 34, 24, a, 0, TAU); fs("#FF7B6E", 6); }
-    x.beginPath(); x.arc(255, 250, 30, 0, TAU); fs("#FFC247", 6);
-    x.fillStyle = K; for (i = 0; i < 6; i++) { a = i / 6 * TAU; x.beginPath(); x.arc(255 + Math.cos(a) * 13, 250 + Math.sin(a) * 13, 3.5, 0, TAU); x.fill(); }
-    /* 植木鉢（青） */
-    x.beginPath(); x.moveTo(170, 500); x.lineTo(340, 500); x.lineTo(318, 640); x.lineTo(192, 640); x.closePath(); fs("#78AEF2", 8);
-    x.beginPath(); x.rect(160, 486, 190, 40); fs("#A3C8F7", 7);
-    x.strokeStyle = K; x.lineWidth = 3; x.beginPath(); x.moveTo(186, 575); x.lineTo(326, 575); x.stroke();
-    /* マグカップ（水色）と湯気 */
-    x.beginPath(); x.arc(620, 545, 44, -Math.PI / 2, Math.PI / 2); x.strokeStyle = K; x.lineWidth = 22; x.stroke(); x.strokeStyle = "#74D1DE"; x.lineWidth = 10; x.stroke();
-    x.beginPath(); x.moveTo(470, 470); x.lineTo(620, 470); x.lineTo(610, 640); x.lineTo(480, 640); x.closePath(); fs("#74D1DE", 8);
-    x.beginPath(); x.rect(474, 530, 142, 28); fs("#B4E6EE", 4);
-    x.strokeStyle = K; x.lineWidth = 3;
-    for (i = 0; i < 3; i++) { x.beginPath(); x.moveTo(505 + i * 38, 450); x.bezierCurveTo(490 + i * 38, 420, 525 + i * 38, 405, 508 + i * 38, 372); x.stroke(); }
+    x.beginPath(); x.arc(630, 150, 66, 0, TAU); fs("#FFD23F", 7);
+    for (i = 0; i < 12; i++) { a = i / 12 * TAU; x.beginPath(); x.moveTo(630 + Math.cos(a) * 86, 150 + Math.sin(a) * 86); x.lineTo(630 + Math.cos(a) * 112, 150 + Math.sin(a) * 112); line(5); }
+    /* 雲 */
+    function cloud(cx, cy, k) {
+      x.beginPath();
+      x.arc(cx - 50 * k, cy + 8 * k, 30 * k, Math.PI * .5, Math.PI * 1.5);
+      x.arc(cx - 12 * k, cy - 16 * k, 38 * k, Math.PI, Math.PI * 1.9);
+      x.arc(cx + 38 * k, cy, 32 * k, Math.PI * 1.25, Math.PI * .5);
+      x.closePath(); fs("#FFFFFF", 6);
+    }
+    cloud(170, 130, 1.1); cloud(130, 320, .75);
+    /* カモメ */
+    for (i = 0; i < 2; i++) { var gx = 300 + i * 70, gy = 120 + i * 30; x.beginPath(); x.moveTo(gx - 22, gy); x.quadraticCurveTo(gx - 11, gy - 14, gx, gy); x.quadraticCurveTo(gx + 11, gy - 14, gx + 22, gy); line(4); }
+    /* 島（緑） */
+    x.beginPath(); x.moveTo(-10, 472); x.bezierCurveTo(30, 410, 90, 400, 130, 430); x.bezierCurveTo(160, 405, 200, 420, 220, 472); x.closePath(); fs("#6CC27A", 6);
+    /* 海 */
+    x.fillStyle = "#78B9EA"; x.fillRect(0, 470, 800, 330);
+    x.beginPath(); x.moveTo(0, 470); x.lineTo(800, 470); line(6);
+    /* 太陽の照り返し */
+    for (i = 0; i < 5; i++) { x.beginPath(); x.moveTo(600 - i * 6, 495 + i * 28); x.lineTo(660 + i * 6, 495 + i * 28); line(7, "#FFE07A"); }
+    /* 波 */
+    for (i = 0; i < 6; i++) {
+      var wy = 640 + (i % 3) * 45, wx = 40 + i * 128;
+      x.beginPath(); x.moveTo(wx, wy); x.quadraticCurveTo(wx + 25, wy - 22, wx + 50, wy); x.quadraticCurveTo(wx + 75, wy - 22, wx + 100, wy); line(5, "#E8F7FF");
+      x.beginPath(); x.moveTo(wx + 4, wy + 10); x.quadraticCurveTo(wx + 50, wy + 2, wx + 96, wy + 10); line(3);
+    }
+    /* マスト */
+    x.beginPath(); x.moveTo(340, 562); x.lineTo(340, 240); line(9);
+    /* 旗 */
+    x.beginPath(); x.moveTo(340, 240); x.lineTo(382, 252); x.lineTo(340, 264); x.closePath(); fs("#FF7B6E", 5);
+    /* 前の帆 */
+    x.beginPath(); x.moveTo(330, 290); x.lineTo(330, 545); x.lineTo(222, 545); x.closePath(); fs("#FFE9C7", 7);
+    /* 主帆（緑のライン入り）。色は明るめにすると「線と色を分ける」で主線と区別しやすい */
+    x.beginPath(); x.moveTo(350, 270); x.lineTo(350, 545); x.lineTo(478, 545); x.closePath(); fs("#FFFFFF", 7);
+    x.beginPath(); x.moveTo(350, 440); x.lineTo(427, 440); x.lineTo(444, 476); x.lineTo(350, 476); x.closePath(); fs("#6EC27A", 5);
+    /* 船体 */
+    x.beginPath(); x.moveTo(195, 560); x.lineTo(490, 560); x.lineTo(448, 618); x.lineTo(238, 618); x.closePath(); fs("#FF7B6E", 8);
+    x.beginPath(); x.moveTo(205, 574); x.lineTo(480, 574); line(5, "#FFFFFF");
+    for (i = 0; i < 3; i++) { x.beginPath(); x.arc(300 + i * 50, 593, 7, 0, TAU); fs("#FFFFFF", 3); }
     return c;
   }
-  var SAMPLES = { sunset: makeSunset(), lineart: makeLineArt() };
-  var userSrc = null, autoSample = false;
-  S.src = SAMPLES.sunset;
+  var SAMPLES = { sample: makeSeaYacht() };
+  var userSrc = null;
+  S.src = SAMPLES.sample;
   function useSource(kind) {
-    if (kind === "user" && !userSrc) kind = "sunset";
+    if (kind === "user" && !userSrc) kind = "sample";
     S.srcKind = kind; S.src = kind === "user" ? userSrc : SAMPLES[kind];
     syncSourceUI(); queue();
   }
@@ -893,7 +885,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function loadFile(f) {
     loadImageFile(f, function (c) {
-      userSrc = c; autoSample = false; useSource("user");
+      userSrc = c; useSource("user");
       c.toBlob(function (b) { if (b) idbPut("img", b).then(function () { showSaved(Date.now(), true); }); }, "image/png");
       msg("画像を読み込みました");
     });
@@ -1687,7 +1679,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     try { o = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { return; }
     applyObj(o);
     if (o && isFinite(o.savedAt)) { storageOk = true; showSaved(o.savedAt, false); }
-    if (o && (o.srcKind === "lineart" || o.srcKind === "sunset" || o.srcKind === "user")) S.srcKind = o.srcKind;
+    if (o && o.srcKind === "user") S.srcKind = "user";
     if (o && isFinite(o.savedAt)) { var cur = snapshot(); cur.srcKind = S.srcKind; lastSavedJSON = JSON.stringify(cur); }
   }
 
@@ -2004,16 +1996,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       syncUI(); queue();
     });
   });
-  /* 線と色を分けるときは、線画サンプルに自動で切り替える（自分の画像のときは切り替えない） */
   qsa('input[name="proc"]').forEach(function (el) {
     el.addEventListener("change", function () {
       S.proc = this.value;
-      if (S.proc === "sep" && S.srcKind === "sunset") { autoSample = true; useSource("lineart"); msg("線画サンプルに切り替えました"); }
-      else if (S.proc === "half" && S.srcKind === "lineart" && autoSample) { autoSample = false; useSource("sunset"); }
       syncUI(); queue();
     });
   });
-  qsa('input[name="srcKind"]').forEach(function (el) { el.addEventListener("change", function () { autoSample = false; useSource(this.value); saveSettings(); }); });
+  qsa('input[name="srcKind"]').forEach(function (el) { el.addEventListener("change", function () { useSource(this.value); saveSettings(); }); });
   $("procQ").addEventListener("click", function () { togglePop(this, $("procHint").textContent); });
   $("lineOwn").addEventListener("change", function () { S.lineOwn = this.checked; syncUI(); queue(); });
   $("dotText").addEventListener("input", function () { S.dotText = this.value; queue(); });
@@ -2197,7 +2186,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!sel.length) { closeDlg($("dlgReset")); return; }
     var base = clone(BASE);
     GROUPS.forEach(function (g) { if (sel.indexOf(g.id) >= 0) g.keys.forEach(function (k) { S[k] = clone(base[k]); }); });
-    if (sel.indexOf("image") >= 0) { autoSample = false; useSource(S.proc === "sep" ? "lineart" : "sunset"); }
+    if (sel.indexOf("image") >= 0) useSource("sample");
     closeDlg($("dlgReset")); syncUI(); queue(); msg("選んだ項目を初期設定に戻しました");
   });
 
@@ -2295,7 +2284,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   loadUI();
   loadSettings();
   applyHash();
-  if (S.srcKind !== "user") S.src = SAMPLES[S.srcKind] || SAMPLES.sunset;
+  if (S.srcKind !== "user") S.src = SAMPLES.sample;
   setLevel(UI.level);
   saveSettings();
   $("saveHint").textContent = storageOk ? "設定はこの端末に自動で保存されます" : "この画面では設定を保存できません";
@@ -2307,7 +2296,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return Promise.all([blobToCanvas(r[0]), blobToCanvas(r[1])]);
   }).then(function (c) {
     if (c[0]) { userSrc = c[0]; if (S.srcKind === "user") S.src = userSrc; }
-    else if (S.srcKind === "user") { S.srcKind = "sunset"; S.src = SAMPLES.sunset; }
+    else if (S.srcKind === "user") { S.srcKind = "sample"; S.src = SAMPLES.sample; }
     if (c[1]) { texPhoto = c[1]; texPhotoId++; }
     syncSourceUI(); fitPreview(); draw();
   });
