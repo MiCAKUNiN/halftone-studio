@@ -57,6 +57,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
+/* 画面が左右にブレないよう、横方向のはみ出しを切り取る */
+html, body { overflow-x: clip; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font-family: var(--f-body); font-size: 14px; line-height: 1.6;
@@ -70,7 +72,8 @@ canvas, svg, img { -webkit-user-drag: none; user-drag: none; }
 .vh { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
 
 /* ===== ヘッダー ===== */
-.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 10px; }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 10px; min-width: 0; }
+.top > * { min-width: 0; }
 .brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-right: auto; }
 h1 { font-size: clamp(20px, 3.6vw, 26px); font-weight: 700; letter-spacing: .02em; margin: 0; white-space: nowrap; }
 .tag { color: var(--muted); font-size: 13px; }
@@ -312,7 +315,8 @@ dialog.dlg::backdrop { background: var(--shade); }
   body { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
   .tag, .steps { display: none; }
   .top { margin-bottom: 6px; gap: 4px 8px; flex-wrap: nowrap; }
-  .autosave { font-size: 11px; gap: 4px; }
+  .autosave { font-size: 11px; gap: 4px; flex-shrink: 0; }
+  .autosave time { display: none; } /* 小さい画面では日時を省き「● 自動保存」だけにする */
   h1 { font-size: 19px; }
   .actions {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; flex-wrap: nowrap;
